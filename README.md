@@ -16,7 +16,12 @@ mvn -q -DskipTests package
 java -jar target/toyc-compiler-1.0.0.jar < input.tc > output.s
 ```
 
-`-opt` 参数当前会被忽略，默认生成语义正确的汇编代码。
+性能评测时可传入 `-opt`，启用局部变量寄存器分配、表达式临时寄存器、
+立即数运算、条件分支融合和函数实参传递优化：
+
+```bash
+java -jar target/toyc-compiler-1.0.0.jar -opt < input.tc > output.s
+```
 
 ## Structure
 

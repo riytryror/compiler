@@ -45,14 +45,21 @@ int main() { return -2147483648 < 0; }
     }
 )
 
+$modes = @(
+    @{ Name = "plain"; Args = @("-jar", "target/toyc-compiler-1.0.0.jar") },
+    @{ Name = "opt"; Args = @("-jar", "target/toyc-compiler-1.0.0.jar", "-opt") }
+)
+
 foreach ($sample in $samples) {
-    $asmLines = $sample.Source | java -jar target/toyc-compiler-1.0.0.jar
-    $asm = [string]::Join("`n", $asmLines)
-    if ($LASTEXITCODE -ne 0) {
-        throw "sample failed: $($sample.Name)"
+    foreach ($mode in $modes) {
+        $asmLines = $sample.Source | & java @($mode.Args)
+        $asm = [string]::Join("`n", $asmLines)
+        if ($LASTEXITCODE -ne 0) {
+            throw "sample failed: $($sample.Name) [$($mode.Name)]"
+        }
+        if ($asm -notmatch "\.text" -or $asm -notmatch "\.globl main" -or $asm -notmatch "`nmain:") {
+            throw "assembly missing required main section: $($sample.Name) [$($mode.Name)]"
+        }
+        Write-Host "ok $($sample.Name) [$($mode.Name)]"
     }
-    if ($asm -notmatch "\.text" -or $asm -notmatch "\.globl main" -or $asm -notmatch "`nmain:") {
-        throw "assembly missing required main section: $($sample.Name)"
-    }
-    Write-Host "ok $($sample.Name)"
 }
